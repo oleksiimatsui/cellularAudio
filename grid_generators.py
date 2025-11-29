@@ -51,26 +51,39 @@ def generate_grid(spectrum, X, Y, V, n_fft):
 def bin_to_value(bin, max_bin, V):
     return int(bin * (V-1) / max_bin)
 
-def value_to_bin(bin, max_bin, V):
-    return int(bin * max_bin / (V-1))
+def value_to_bin(value, max_bin, V, zero_value_frequency, non_zero_frequencies_threshold):
+    if(value < non_zero_frequencies_threshold):
+        return zero_value_frequency
+    return int((value + zero_value_frequency))
+    
+    #* max_bin / (V-1))
 
 
-def generate_spectrogram(grid,n_fft,steps,r1,r2,V,K,r,alpha):
+def get_values_counts(grid, V):
+    counts = np.zeros(V, dtype=np.float32)
+    counts[0] = 0
+    for s in range(1, V):
+        counts[s] = np.sum(grid == s)
+    return counts
+
+def get_spectrum(counts, V, X, Y, n_fft, zero_value_frequency, non_zero_frequencies_threshold):
+    spectrum = np.zeros(n_fft//2+1, dtype=np.float32)
+    max_bin = n_fft//2
+    for i in range(0, V-1):
+        bin = value_to_bin(i, max_bin, V, zero_value_frequency, non_zero_frequencies_threshold)
+        spectrum[ bin ] = counts[i] / ( X * Y )
+    return spectrum
+
+def generate_spectrogram(grid,n_fft,steps,r1,r2,V,K,r,G, zero_value_frequency, non_zero_frequencies_threshold):
     Y, X = grid.shape
-    grids = [grid]
-    spectrogram = []
+    original_grid = grid
+    original_spectrum = get_spectrum(get_values_counts(grid, V),V,X,Y,n_fft, zero_value_frequency, non_zero_frequencies_threshold)
+    grids = [original_grid]
+    spectrogram = [original_spectrum]
     for t in range(steps):
-        counts = np.zeros(V, dtype=np.float32)
-        counts[0] = 0
-        for s in range(1, V):
-            counts[s] = np.sum(grid == s)
-        spectrum = np.zeros(n_fft//2+1, dtype=np.float32)
-        max_bin = n_fft//2
-        for i in range(0, V-1):
-            bin = value_to_bin(i, max_bin, V)
-            spectrum[ bin ] = counts[i] / ( X * Y )
+        spectrum = get_spectrum(get_values_counts(grid, V),V,X,Y,n_fft, zero_value_frequency, non_zero_frequencies_threshold)
         spectrogram.append(spectrum)
-        grid = step(grid,r1,r2,V,K,r,alpha)
+        grid = step(grid,r1,r2,V,K,r,G)
         grids.append(grid)
     spectrogram = np.array(spectrogram)
     return spectrogram, grids

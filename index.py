@@ -11,17 +11,25 @@ import scipy.io.wavfile as wavfile
 from grid_generators import generate_grid, generate_random_grid, generate_spectrogram
 from matplotlib.animation import FuncAnimation
 
-X = 32             #width of the grid
-Y = 32             #height of the grid
-V = 100             #number of values 
-r1 = 4              #infecting by infected cells inverse coefficient
-r2 = 4              #infecting by ill cells inverse coefficient
-K = int(V * 0.7)    #disease speed
-r = 3               #radius of neighborhood
-alpha = 1           # count of ill and infected neighborhood inverse coefficient
+X = 32              #width of the grid
+Y = 32              #height of the grid
+V = 512              #number of values 
+r1 = 1              #infecting by infected cells inverse coefficient
+r2 = 1              #infecting by ill cells inverse coefficient
+K = V//2              #disease speed
+r = 1               #radius of neighborhood
+G = 0           # count of ill and infected neighborhood inverse coefficient
 n_fft = 1024        #FFT size
 sr = 44100          #sample rate for output
+
+T_on = 10
+T_off = 200
+
 hop_length = n_fft // 4
+
+non_zero_frequencies_threshold = 15
+zero_value_frequency = 0
+
 
 
 input_path = 'input.wav'
@@ -123,7 +131,7 @@ def generate_original_griffinlim():
 grid = generate_random_grid(X,Y,V)
 
 steps = 100
-generated, grids = generate_spectrogram(grid,n_fft,steps,r1,r2,V,K,r,alpha )
+generated, grids = generate_spectrogram(grid,n_fft,steps,r1,r2,V,K,r,G, zero_value_frequency, non_zero_frequencies_threshold )
 
 
 plot_histogram(generated[-1])

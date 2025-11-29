@@ -38,7 +38,7 @@ def get_sum(grid, x, y, r):
             s += grid[yy, xx]
     return s
 
-def step(grid, r1, r2, V, K, r, alpha):
+def step(grid, r1, r2, V, K, r, G):
     h, w = grid.shape
     new_grid = np.zeros_like(grid)
     for y in range(h):
@@ -48,7 +48,7 @@ def step(grid, r1, r2, V, K, r, alpha):
             if(current == 0):
                 A = infected_number(grid, x, y, r, V)
                 B = ill_number(grid, x, y, r, V)
-                new_grid[y, x] = (A//r1) + (B//r2)
+                new_grid[y, x] = max( int((A/float(r1)) + (B/float(r2))), 0)
             # if cell is infected, it becomes more infected
             elif current < V-1:
                 A = infected_number(grid, x, y, r, V)
