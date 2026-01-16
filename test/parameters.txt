@@ -1,0 +1,9 @@
+r1 = 2
+r2 = 0.06
+g = 0.8
+i = 0
+r = 2
+bottom_cut = 0.05
+top_cut = 0.01
+offset = 0.0
+scale = 1
